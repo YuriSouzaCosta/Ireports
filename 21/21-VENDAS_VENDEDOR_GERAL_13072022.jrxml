@@ -1,0 +1,635 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="VENDAS_VENDEDOR_GERAL" language="groovy" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+	<property name="ireport.zoom" value="1.1269722013523664"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="ireport.definition"/>
+	<parameter name="CODEMP" class="java.lang.String">
+		<parameterDescription><![CDATA[Empresa]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="DATA_INI" class="java.sql.Timestamp">
+		<parameterDescription><![CDATA[Dt Neg Inicial]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="DATA_FIM" class="java.sql.Timestamp">
+		<parameterDescription><![CDATA[Dt Neg Final]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="CODVEND" class="java.math.BigDecimal">
+		<property name="NOMETABELA" value="TGFVEN"/>
+		<parameterDescription><![CDATA[Vendedor]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="CODTIPVENDA" class="java.math.BigDecimal">
+		<property name="NOMETABELA" value="TGFTPV"/>
+		<parameterDescription><![CDATA[Tipo de Negoci]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="NUNOTA" class="java.math.BigDecimal">
+		<parameterDescription><![CDATA[Nr. Unico]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="MARCA" class="java.lang.String">
+		<parameterDescription><![CDATA[Marca]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT XXX.NUNOTA,
+       XXX.CODEMP
+     , XXX.RAZAOABREV
+     , XXX.CODVEND
+     , XXX.APELIDO
+     , XXX.CODPARC
+     , XXX.NOMEPARC
+     , XXX.CODTIPOPER
+     , XXX.CODPROD
+     , XXX.REFERENCIA
+     , XXX.MARCA
+     , XXX.DESCRPROD
+     , XXX. QTDNEG
+     , XXX.PRECO_BASE
+     , XXX.ult_preco_venda
+     , XXX.VLRUNIT
+     , (XXX.DESCONTO_TOTAL + ((XXX.VLRLIQUIDO* XXX.DESCONTO_TOTAL_RODAPE)/100)) AS DESCONTO_TOTAL
+     --, (CASE WHEN XXX.VLRUNIT <= PRECO_BASE  THEN (XXX.PRECO_BASE * XXX.QTDNEG) ELSE (XXX.VLRUNIT * XXX.QTDNEG) END) - (XXX.VLRLIQUIDO -  (XXX.VLRLIQUIDO* XXX.DESCONTO_TOTAL_RODAPE)  /100)  AS DESCONTO_TOTAL
+     , XXX.VLRTOT AS VLRTOT2
+     , (XXX.VLRLIQUIDO -  (XXX.VLRLIQUIDO* XXX.DESCONTO_TOTAL_RODAPE)  /100) AS VLRLIQUIDO
+     , (CASE WHEN XXX.VLRUNIT <= PRECO_BASE  THEN (XXX.PRECO_BASE * XXX.QTDNEG) ELSE (XXX.VLRUNIT * XXX.QTDNEG) END) AS VLRTOT
+     , XXX.USUARIO
+     , (CASE WHEN NVL(XXX.CUSTO_REPOSICAO,0) = 0  THEN  (XXX.ult_preco_venda)   ELSE (XXX.CUSTO_REPOSICAO) * (CASE WHEN NVL(FORNECEDOR_PREFERNCIAL,0) = 0 THEN 1 ELSE FORNECEDOR_PREFERNCIAL END) END)  as  CUSTO_REPOSICAO
+     , XXX.TPV_NEGOCIACAO
+     , (CASE WHEN (NVL(XXX.CUSTO_REPOSICAO,0) = 0 or NVL(XXX.CUSTO_REPOSICAO,0) > XXX.PRECO_BASE)  THEN  (XXX.PRECO_BASE / 2)   ELSE (XXX.CUSTO_REPOSICAO) * (CASE WHEN NVL(FORNECEDOR_PREFERNCIAL,0) = 0 THEN 1 ELSE FORNECEDOR_PREFERNCIAL END) END)  * XXX.QTDNEG  AS CUSTO_TOTAL
+    -- , (CASE WHEN (XXX.QTDNEG * XXX.CUSTO_REPOSICAO ) > 0 THEN  ((XXX.VLRLIQUIDO / ((XXX.QTDNEG * XXX.CUSTO_REPOSICAO ) * (CASE WHEN NVL(FORNECEDOR_PREFERNCIAL,0) = 0 THEN 1 ELSE FORNECEDOR_PREFERNCIAL END)))-1)*100 ELSE 0 END) AS MARGEM
+     , (case when ((CASE WHEN (NVL(XXX.CUSTO_REPOSICAO,0) = 0 or NVL(XXX.CUSTO_REPOSICAO,0) > XXX.PRECO_BASE)  THEN  (XXX.PRECO_BASE / 2)   ELSE (XXX.CUSTO_REPOSICAO) * (CASE WHEN NVL(FORNECEDOR_PREFERNCIAL,0) = 0 THEN 1 ELSE FORNECEDOR_PREFERNCIAL END) END)  * XXX.QTDNEG) > 0 then (((XXX.VLRLIQUIDO / ((CASE WHEN (NVL(XXX.CUSTO_REPOSICAO,0) = 0 or NVL(XXX.CUSTO_REPOSICAO,0) > XXX.PRECO_BASE)  THEN  (XXX.PRECO_BASE / 2)   ELSE (XXX.CUSTO_REPOSICAO) * (CASE WHEN NVL(FORNECEDOR_PREFERNCIAL,0) = 0 THEN 1 ELSE FORNECEDOR_PREFERNCIAL END) END)  * XXX.QTDNEG)-1)) * 100) else 0 end ) as MARGEM
+     , XXX.DESCONTO_TOTAL_RODAPE
+FROM (
+SELECT CAB.NUNOTA, CAB.CODEMP
+     , EMP.RAZAOABREV
+     , CAB.CODVEND
+     , VEN.APELIDO
+     , CAB.CODPARC
+     , PAR.NOMEPARC
+     , CAB.CODTIPOPER
+     , ITE.CODPROD
+     , PRO.REFERENCIA
+     , PRO.MARCA
+     , PRO.DESCRPROD
+     , TO_NUMBER(ITE.QTDNEG) AS QTDNEG
+       ,  SNK_GET_PRECO( nvl(ITE.NUTAB,(seleCT max(nutab) FROM TGFEXC WHERE CODPROD =ite.codprod)) , ITE.CODPROD, CAB.DTNEG ) * (CASE WHEN CAB.TIPMOV = 'V' THEN 1 ELSE -1 END)  AS  PRECO_BASE
+     , DECODE(CAB.TIPMOV,'V',(ITE.VLRUNIT)*1,'D',(ITE.VLRUNIT)*-1 )AS  VLRUNIT
+  , ((CASE WHEN (SNK_GET_PRECO( ITE.NUTAB , ITE.CODPROD, CAB.DTNEG )) = ITE.VLRUNIT THEN ITE.VLRDESC ELSE NVL(SNK_GET_PRECO( ITE.NUTAB , ITE.CODPROD, CAB.DTNEG ),0) - NVL(ITE.VLRUNIT,0) + NVL(ITE.VLRDESC,0) END)  * (CASE WHEN CAB.TIPMOV = 'V' THEN 1 ELSE -1 END)) * ITE.QTDNEG AS  DESCONTO_TOTAL
+     , DECODE(CAB.TIPMOV,'V',(ITE.VLRTOT)*1,'D',(ITE.VLRTOT)*-1 )AS  VLRTOT
+     , (SELECT CODUSU||' - '|| NOMEUSU FROM TSIUSU WHERE CODUSU = STP_GET_CODUSULOGADO) USUARIO
+     , NVL((SELECT (max(ite1.vlrunit) / 2) as vlrunit
+            FROM tgfcab cab1 INNER JOIN tgfite ite1 ON cab1.nunota = ite1.nunota
+            WHERE cab1.tipmov = 'V' 
+            AND cab1.statusnota = 'L'
+            AND cab1.statusnfe = 'A'
+            AND ite1.codprod = ite.codprod
+            AND cab1.dtneg = (SELECT MAX(cab2.dtneg) as dtneg
+                                FROM tgfcab cab2 INNER JOIN tgfite ite2 ON cab2.nunota = ite2.nunota
+                                WHERE cab2.tipmov = 'V'
+                                AND cab2.statusnota = 'L'
+                                AND cab2.statusnfe = 'A'
+                                AND ite2.codprod = ite.codprod)),0) as ult_preco_venda
+     , (SELECT MAX(CUS.ENTRADACOMICMS)
+        FROM TGFCUS CUS
+        WHERE CUS.CODPROD = ITE.CODPROD
+         AND  CUS.DTATUAL=(SELECT MAX(CUS2.DTATUAL)
+                                  FROM TGFCUS CUS2
+                                  WHERE CUS2.CODPROD = CUS.CODPROD
+                                   AND  CUS2.CODPROD=  ITE.CODPROD)) * DECODE(CAB.TIPMOV,'V',1,-1)  as  CUSTO_REPOSICAO
+       , (SELECT MAX(CUS.DTATUAL)
+        FROM TGFCUS CUS
+        WHERE CUS.CODPROD = ITE.CODPROD
+         AND  CUS.DTATUAL=(SELECT MAX(CUS2.DTATUAL)
+                                  FROM TGFCUS CUS2
+                                  WHERE CUS2.CODPROD = CUS.CODPROD
+                                   AND  CUS2.CODPROD=  ITE.CODPROD)) DATAMAX
+       ,(CAB.CODTIPVENDA||'-'||TPV.DESCRTIPVENDA) AS TPV_NEGOCIACAO
+       , (SELECT NVL(PAR2.AD_MULTCUSTPAR,0) FROM TGFPAR PAR2 WHERE PAR2.CODPARC = PRO.CODPARCFORN) AS FORNECEDOR_PREFERNCIAL
+       , ((ITE.VLRTOT - ITE.VLRDESC - ITE.VLRREPRED)+ ITE.VLRSUBST) * (CASE WHEN CAB.TIPMOV = 'V' THEN 1 ELSE -1 END) AS VLRLIQUIDO,
+    ((CAB.VLRDESCTOT) / ( SELECT (SUM(VLRTOT) - SUM(VLRDESC) - SUM(VLRREPRED))+ SUM(VLRSUBST) FROM TGFITE WHERE NUNOTA = CAB.NUNOTA)) *100 AS DESCONTO_TOTAL_RODAPE
+
+ FROM TGFCAB CAB INNER JOIN TGFITE ITE ON CAB.NUNOTA = ITE.NUNOTA
+                 INNER JOIN TGFTOP TOP ON CAB.CODTIPOPER = TOP.CODTIPOPER AND CAB.DHTIPOPER = TOP.DHALTER
+                 INNER JOIN TSIEMP EMP ON  EMP.CODEMP = CAB.CODEMP
+                 inner JOIN TGFVEN VEN ON VEN.CODVEND = nvl(CAB.CODVEND,0)
+                 INNER JOIN TGFPRO PRO ON ITE.CODPROD = PRO.CODPROD
+                 INNER JOIN TGFPAR PAR ON CAB.CODPARC = PAR.CODPARC
+                 INNER JOIN TGFTPV TPV ON  CAB.CODTIPVENDA = TPV.CODTIPVENDA AND CAB.DHTIPVENDA  = TPV.DHALTER
+
+WHERE (TRUNC(CAB.DTNEG) BETWEEN TRUNC($P{DATA_INI}) AND TRUNC($P{DATA_FIM})
+  AND (CAB.CODTIPOPER IN (3101,3104,3105,3106,3199,3200,3202,3204))
+  AND CAB.TIPMOV IN ('V','D')
+  AND (CAB.STATUSNOTA = 'L')
+  AND (CAB.CODVEND = $P{CODVEND} or $P{CODVEND} IS NULL)
+  AND (CAB.CODEMP = (SELECT * FROM TABLE (CAST(EXPLODE(',',$P{CODEMP}) AS LISTA))WHERE  COLUMN_VALUE = EMP.CODEMP) OR $P{CODEMP} IS NULL)
+  AND (CAB.CODTIPVENDA = $P{CODTIPVENDA} OR NVL($P{CODTIPVENDA},-1)=-1)
+  AND (CAB.NUNOTA = $P{NUNOTA} OR NVL($P{NUNOTA},-1)=-1) )
+  AND ((UPPER(NVL(PRO.MARCA, 'A'))   LIKE  UPPER($P{MARCA})) OR $P{MARCA} IS NULL)
+
+) XXX
+
+ORDER BY XXX.CODVEND,
+         XXX.CODEMP]]>
+	</queryString>
+	<field name="NUNOTA" class="java.math.BigDecimal"/>
+	<field name="CODEMP" class="java.math.BigDecimal"/>
+	<field name="RAZAOABREV" class="java.lang.String"/>
+	<field name="CODVEND" class="java.math.BigDecimal"/>
+	<field name="APELIDO" class="java.lang.String"/>
+	<field name="CODPARC" class="java.math.BigDecimal"/>
+	<field name="NOMEPARC" class="java.lang.String"/>
+	<field name="CODTIPOPER" class="java.math.BigDecimal"/>
+	<field name="CODPROD" class="java.math.BigDecimal"/>
+	<field name="REFERENCIA" class="java.lang.String"/>
+	<field name="MARCA" class="java.lang.String"/>
+	<field name="DESCRPROD" class="java.lang.String"/>
+	<field name="QTDNEG" class="java.math.BigDecimal"/>
+	<field name="PRECO_BASE" class="java.math.BigDecimal"/>
+	<field name="ULT_PRECO_VENDA" class="java.math.BigDecimal"/>
+	<field name="VLRUNIT" class="java.math.BigDecimal"/>
+	<field name="DESCONTO_TOTAL" class="java.math.BigDecimal"/>
+	<field name="VLRTOT2" class="java.math.BigDecimal"/>
+	<field name="VLRLIQUIDO" class="java.math.BigDecimal"/>
+	<field name="VLRTOT" class="java.math.BigDecimal"/>
+	<field name="USUARIO" class="java.lang.String"/>
+	<field name="CUSTO_REPOSICAO" class="java.math.BigDecimal"/>
+	<field name="TPV_NEGOCIACAO" class="java.lang.String"/>
+	<field name="CUSTO_TOTAL" class="java.math.BigDecimal"/>
+	<field name="MARGEM" class="java.math.BigDecimal"/>
+	<field name="DESCONTO_TOTAL_RODAPE" class="java.math.BigDecimal"/>
+	<variable name="QTDNEG_1" class="java.math.BigDecimal" resetType="Group" resetGroup="CODEMP" calculation="Sum">
+		<variableExpression><![CDATA[$F{QTDNEG}]]></variableExpression>
+	</variable>
+	<variable name="QTDNEG_2" class="java.math.BigDecimal" resetType="Group" resetGroup="CODVEND" calculation="Sum">
+		<variableExpression><![CDATA[$F{QTDNEG}]]></variableExpression>
+	</variable>
+	<variable name="QTDNEG_3" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{QTDNEG}]]></variableExpression>
+	</variable>
+	<variable name="VLRTOT_1" class="java.math.BigDecimal" resetType="Group" resetGroup="CODEMP" calculation="Sum">
+		<variableExpression><![CDATA[$F{VLRTOT}]]></variableExpression>
+	</variable>
+	<variable name="VLRTOT_2" class="java.math.BigDecimal" resetType="Group" resetGroup="CODVEND" calculation="Sum">
+		<variableExpression><![CDATA[$F{VLRTOT}]]></variableExpression>
+	</variable>
+	<variable name="VLRTOT_3" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{VLRTOT}]]></variableExpression>
+	</variable>
+	<variable name="DESCONTO_TOTAL_1" class="java.math.BigDecimal" resetType="Group" resetGroup="CODEMP" calculation="Sum">
+		<variableExpression><![CDATA[$F{DESCONTO_TOTAL}]]></variableExpression>
+	</variable>
+	<variable name="DESCONTO_TOTAL_2" class="java.math.BigDecimal" resetType="Group" resetGroup="CODVEND" calculation="Sum">
+		<variableExpression><![CDATA[$F{DESCONTO_TOTAL}]]></variableExpression>
+	</variable>
+	<variable name="DESCONTO_TOTAL_3" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{DESCONTO_TOTAL}]]></variableExpression>
+	</variable>
+	<variable name="VLRLIQUIDO_1" class="java.math.BigDecimal" resetType="Group" resetGroup="CODEMP" calculation="Sum">
+		<variableExpression><![CDATA[$F{VLRLIQUIDO}]]></variableExpression>
+	</variable>
+	<variable name="VLRLIQUIDO_2" class="java.math.BigDecimal" resetType="Group" resetGroup="CODVEND" calculation="Sum">
+		<variableExpression><![CDATA[$F{VLRLIQUIDO}]]></variableExpression>
+	</variable>
+	<variable name="VLRLIQUIDO_3" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{VLRLIQUIDO}]]></variableExpression>
+	</variable>
+	<variable name="CUSTO_REPOSICAO_1" class="java.math.BigDecimal" resetType="Group" resetGroup="CODEMP" calculation="Sum">
+		<variableExpression><![CDATA[$F{CUSTO_REPOSICAO}]]></variableExpression>
+	</variable>
+	<variable name="CUSTO_REPOSICAO_2" class="java.math.BigDecimal" resetType="Group" resetGroup="CODVEND" calculation="Sum">
+		<variableExpression><![CDATA[$F{CUSTO_REPOSICAO}]]></variableExpression>
+	</variable>
+	<variable name="CUSTO_REPOSICAO_3" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{CUSTO_REPOSICAO}]]></variableExpression>
+	</variable>
+	<variable name="CUSTO_TOTAL_1" class="java.math.BigDecimal" resetType="Group" resetGroup="CODEMP" calculation="Sum">
+		<variableExpression><![CDATA[$F{CUSTO_TOTAL}]]></variableExpression>
+	</variable>
+	<variable name="CUSTO_TOTAL_2" class="java.math.BigDecimal" resetType="Group" resetGroup="CODVEND" calculation="Sum">
+		<variableExpression><![CDATA[$F{CUSTO_TOTAL}]]></variableExpression>
+	</variable>
+	<variable name="CUSTO_TOTAL_3" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{CUSTO_TOTAL}]]></variableExpression>
+	</variable>
+	<group name="CODVEND">
+		<groupExpression><![CDATA[$F{CODVEND}]]></groupExpression>
+		<groupHeader>
+			<band height="38" splitType="Stretch">
+				<staticText>
+					<reportElement x="620" y="16" width="49" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="7" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Custo Total]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="669" y="16" width="38" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="7" isBold="true"/>
+					</textElement>
+					<text><![CDATA[ Margem]]></text>
+				</staticText>
+				<textField>
+					<reportElement mode="Opaque" x="0" y="0" width="802" height="16" backcolor="#CCCCCC"/>
+					<textElement/>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{CODVEND}+" - "+$F{APELIDO}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="0" y="16" width="36" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Nr. Nota]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="110" y="16" width="187" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Produto]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="345" y="16" width="51" height="14"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="7" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Preço Tabela]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="399" y="16" width="40" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="7" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Vlr.Unit]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="441" y="16" width="40" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="7" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Qtd. Neg.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="480" y="16" width="43" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="7" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Vlr.Bruto]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="575" y="16" width="44" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="7" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Vlr.Liquido]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="527" y="16" width="50" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="7" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Desconto]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="297" y="16" width="45" height="14"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="7" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Custo Rep.]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="36" y="16" width="72" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Referencia]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="707" y="16" width="95" height="14"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="SansSerif" size="7" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Paceiro]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="16" splitType="Stretch">
+				<line>
+					<reportElement x="441" y="1" width="228" height="1"/>
+				</line>
+				<staticText>
+					<reportElement x="205" y="2" width="92" height="12"/>
+					<textElement textAlignment="Right" verticalAlignment="Top">
+						<font size="9" isBold="true" isUnderline="true" isStrikeThrough="false"/>
+					</textElement>
+					<text><![CDATA[Total Vendedor:]]></text>
+				</staticText>
+				<textField pattern="#,##0.00" isBlankWhenNull="true">
+					<reportElement x="439" y="2" width="38" height="12"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{QTDNEG_2}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00" isBlankWhenNull="true">
+					<reportElement x="485" y="1" width="38" height="12"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{VLRTOT_2}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00" isBlankWhenNull="true">
+					<reportElement x="527" y="2" width="38" height="12"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{DESCONTO_TOTAL_2}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="317" y="2" width="122" height="12"/>
+					<textElement>
+						<font size="9"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{CODVEND}+" - "+$F{APELIDO}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00" isBlankWhenNull="true">
+					<reportElement x="565" y="2" width="50" height="12"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{VLRLIQUIDO_2}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00" isBlankWhenNull="true">
+					<reportElement x="619" y="2" width="50" height="12"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{CUSTO_TOTAL_2}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<group name="CODEMP">
+		<groupExpression><![CDATA[$F{CODEMP}]]></groupExpression>
+		<groupHeader>
+			<band height="21" splitType="Stretch">
+				<textField>
+					<reportElement mode="Opaque" x="0" y="0" width="802" height="16" backcolor="#CCCCCC"/>
+					<textElement textAlignment="Center"/>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{CODEMP}+" - "+$F{RAZAOABREV}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="13" splitType="Stretch">
+				<line>
+					<reportElement x="441" y="1" width="228" height="1"/>
+				</line>
+				<staticText>
+					<reportElement x="174" y="1" width="123" height="12"/>
+					<textElement textAlignment="Right">
+						<font size="9" isBold="true" isUnderline="true" isStrikeThrough="false"/>
+					</textElement>
+					<text><![CDATA[Total Empresa:]]></text>
+				</staticText>
+				<textField pattern="#,##0.00" isBlankWhenNull="true">
+					<reportElement x="441" y="0" width="38" height="12"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{QTDNEG_1}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00" isBlankWhenNull="true">
+					<reportElement x="485" y="1" width="38" height="12"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{VLRTOT_1}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00" isBlankWhenNull="true">
+					<reportElement x="527" y="1" width="38" height="12"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{DESCONTO_TOTAL_1}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="307" y="1" width="132" height="12"/>
+					<textElement textAlignment="Right">
+						<font size="9"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{CODEMP}+" - "+$F{RAZAOABREV}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00" isBlankWhenNull="true">
+					<reportElement x="565" y="1" width="50" height="12"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{VLRLIQUIDO_1}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00" isBlankWhenNull="true">
+					<reportElement x="620" y="1" width="49" height="12"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{CUSTO_TOTAL_1}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="53" splitType="Stretch">
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement x="392" y="31" width="90" height="16"/>
+				<textElement textAlignment="Center">
+					<font size="12"/>
+				</textElement>
+				<textFieldExpression class="java.sql.Timestamp"><![CDATA[$P{DATA_FIM}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="373" y="31" width="19" height="16"/>
+				<textElement textAlignment="Center">
+					<font size="12" isBold="false"/>
+				</textElement>
+				<text><![CDATA[até]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement x="283" y="31" width="90" height="16"/>
+				<textElement textAlignment="Center">
+					<font size="12"/>
+				</textElement>
+				<textFieldExpression class="java.sql.Timestamp"><![CDATA[$P{DATA_INI}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="223" y="31" width="56" height="16"/>
+				<textElement>
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Período: ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="223" y="0" width="414" height="31"/>
+				<textElement>
+					<font size="18" isBold="true"/>
+				</textElement>
+				<text><![CDATA[21-RELATORIO DE VENDAS GERAL ANALITICO]]></text>
+			</staticText>
+			<image scaleImage="FillFrame" onErrorType="Blank">
+				<reportElement x="0" y="0" width="137" height="47"/>
+				<imageExpression class="java.lang.String"><![CDATA["//home/mgeweb/modelos/LOGO/1_3_Exclusiva_Utilidades.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</title>
+	<detail>
+		<band height="17" splitType="Stretch">
+			<textField>
+				<reportElement x="2" y="0" width="34" height="12"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{NUNOTA}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00" isBlankWhenNull="true">
+				<reportElement x="398" y="0" width="39" height="12"/>
+				<textElement textAlignment="Right">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{VLRUNIT}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00" isBlankWhenNull="true">
+				<reportElement x="527" y="0" width="38" height="12"/>
+				<textElement textAlignment="Right">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{DESCONTO_TOTAL}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00" isBlankWhenNull="true">
+				<reportElement x="484" y="0" width="38" height="12"/>
+				<textElement textAlignment="Right">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{VLRTOT}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00" isBlankWhenNull="true">
+				<reportElement x="343" y="0" width="53" height="12"/>
+				<textElement textAlignment="Right">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{PRECO_BASE}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="110" y="0" width="195" height="12"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{DESCRPROD}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00" isBlankWhenNull="true">
+				<reportElement x="565" y="0" width="50" height="12"/>
+				<textElement textAlignment="Right">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{VLRLIQUIDO}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00" isBlankWhenNull="true">
+				<reportElement x="439" y="0" width="38" height="12"/>
+				<textElement textAlignment="Right">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{QTDNEG}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00" isBlankWhenNull="true">
+				<reportElement x="305" y="0" width="35" height="12"/>
+				<textElement textAlignment="Right">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{CUSTO_REPOSICAO}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="35" y="0" width="73" height="12"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{REFERENCIA}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement x="704" y="0" width="98" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8" isStrikeThrough="false"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{NOMEPARC}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00" isBlankWhenNull="true">
+				<reportElement x="619" y="0" width="49" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{CUSTO_TOTAL}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0.00" isBlankWhenNull="true">
+				<reportElement x="669" y="0" width="35" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{MARGEM}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<summary>
+		<band height="17" splitType="Stretch">
+			<staticText>
+				<reportElement x="346" y="1" width="92" height="12"/>
+				<textElement textAlignment="Right">
+					<font size="9" isBold="true" isUnderline="true" isStrikeThrough="false"/>
+				</textElement>
+				<text><![CDATA[Total Geral : ]]></text>
+			</staticText>
+			<line>
+				<reportElement x="441" y="1" width="227" height="1"/>
+			</line>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="485" y="2" width="38" height="12"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{VLRTOT_3}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="527" y="2" width="38" height="12"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{DESCONTO_TOTAL_3}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="565" y="2" width="50" height="12"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{VLRLIQUIDO_3}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="619" y="2" width="50" height="12"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{CUSTO_TOTAL_3}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="439" y="0" width="38" height="12"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{QTDNEG_3}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

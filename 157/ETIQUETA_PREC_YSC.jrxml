@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ETIQUETA_PREC_ATUAL_YSC" language="groovy" pageWidth="302" pageHeight="113" orientation="Landscape" columnWidth="298" leftMargin="2" rightMargin="2" topMargin="2" bottomMargin="2">
+	<property name="ireport.zoom" value="2.5937424601000028"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<style name="barcode" hAlign="Center" vAlign="Middle"/>
+	<queryString>
+		<![CDATA[select * from (
+select codprod , descrprod, referencia ,SNK_GET_PRECO((select max(nutab) nutab from tgftab
+where rownum = 1
+) - 1,codprod, sysdate - 1) as preco_atual ,SNK_GET_PRECO((select max(nutab) nutab from tgftab
+where rownum = 1
+) - 2,codprod, sysdate - 2) as preco_anteriro  from tgfpro
+where ativo = 'S'
+
+) where preco_atual <> preco_anteriro]]>
+	</queryString>
+	<field name="CODPROD" class="java.math.BigDecimal"/>
+	<field name="DESCRPROD" class="java.lang.String"/>
+	<field name="REFERENCIA" class="java.lang.String"/>
+	<field name="PRECO_ATUAL" class="java.math.BigDecimal"/>
+	<field name="PRECO_ANTERIRO" class="java.math.BigDecimal"/>
+	<detail>
+		<band height="109" splitType="Prevent">
+			<textField>
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="0" width="298" height="44"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="15" isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{DESCRPROD}]]></textFieldExpression>
+			</textField>
+			<textField pattern="¤ #,##0.00">
+				<reportElement stretchType="RelativeToTallestObject" x="174" y="44" width="124" height="54"/>
+				<textElement verticalAlignment="Middle">
+					<font size="20" isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{PRECO_ATUAL}]]></textFieldExpression>
+			</textField>
+			<componentElement>
+				<reportElement style="barcode" positionType="Float" x="0" y="44" width="174" height="54"/>
+				<jr:Codabar xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" textPosition="bottom">
+					<jr:codeExpression><![CDATA[$F{REFERENCIA}]]></jr:codeExpression>
+				</jr:Codabar>
+			</componentElement>
+		</band>
+	</detail>
+</jasperReport>

@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="dre" language="groovy" pageWidth="595" pageHeight="842" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+	<property name="ireport.zoom" value="1.0000000000000004"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="ireport.definition"/>
+	<parameter name="CODEMP" class="java.lang.String"/>
+	<parameter name="DTNEG_INI" class="java.sql.Timestamp">
+		<parameterDescription><![CDATA[Data ini]]></parameterDescription>
+	</parameter>
+	<parameter name="DTNEG_FIN" class="java.sql.Timestamp">
+		<parameterDescription><![CDATA[Data Fin]]></parameterDescription>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["D:\\AAA - work\\BBB-IREPORT\\146\\PARTE-1\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT XXX.CODEMP,
+	xxx.razaosocial,
+
+       sum((XXX.VLRLIQUIDO -
+           (XXX.VLRLIQUIDO * XXX.DESCONTO_TOTAL_RODAPE) / 100)) AS VLRLIQUIDO,
+       sum((CASE
+             WHEN (NVL(XXX.CUSTO_REPOSICAO, 0) = 0 or
+                  NVL(XXX.CUSTO_REPOSICAO, 0) > XXX.PRECO_BASE) THEN
+              (XXX.PRECO_BASE / 2)
+             ELSE
+              (XXX.CUSTO_REPOSICAO) * (CASE
+                WHEN NVL(FORNECEDOR_PREFERNCIAL, 0) = 0 THEN
+                 1
+                ELSE
+                 FORNECEDOR_PREFERNCIAL
+              END)
+           END) * XXX.QTDNEG) AS CUSTO_TOTAL
+  FROM (SELECT CAB.CODEMP,
+               cab.nunota,
+emp.razaosocial,
+               TO_NUMBER(ITE.QTDNEG) AS QTDNEG,
+               SNK_GET_PRECO(nvl(ITE.NUTAB,
+                                 (seleCT max(nutab)
+                                    FROM TGFEXC
+                                   WHERE CODPROD = ite.codprod)),
+                             ITE.CODPROD,
+                             CAB.DTNEG) * (CASE
+                                             WHEN CAB.TIPMOV = 'V' THEN
+                                              1
+                                             ELSE
+                                              -1
+                                           END) AS PRECO_BASE,
+               DECODE(CAB.TIPMOV,
+                      'V',
+                      (ITE.VLRUNIT) * 1,
+                      'D',
+                      (ITE.VLRUNIT) * -1) AS VLRUNIT,
+               ((CASE
+                 WHEN (SNK_GET_PRECO(ITE.NUTAB, ITE.CODPROD, CAB.DTNEG)) =
+                      ITE.VLRUNIT THEN
+                  ITE.VLRDESC
+                 ELSE
+                  NVL(SNK_GET_PRECO(ITE.NUTAB, ITE.CODPROD, CAB.DTNEG), 0) -
+                  NVL(ITE.VLRUNIT, 0) + NVL(ITE.VLRDESC, 0)
+               END) * (CASE
+                 WHEN CAB.TIPMOV = 'V' THEN
+                  1
+                 ELSE
+                  -1
+               END)) * ITE.QTDNEG AS DESCONTO_TOTAL,
+               DECODE(CAB.TIPMOV,
+                      'V',
+                      (ITE.VLRTOT) * 1,
+                      'D',
+                      (ITE.VLRTOT) * -1) AS VLRTOT,
+               NVL((SELECT (max(ite1.vlrunit) / 2) as vlrunit
+                     FROM tgfcab cab1
+                    INNER JOIN tgfite ite1
+                       ON cab1.nunota = ite1.nunota
+                    WHERE cab1.tipmov = 'V'
+                      AND cab1.statusnota = 'L'
+                      AND cab1.statusnfe = 'A'
+                      AND ite1.codprod = ite.codprod
+                      AND cab1.dtneg =
+                          (SELECT MAX(cab2.dtneg) as dtneg
+                             FROM tgfcab cab2
+                            INNER JOIN tgfite ite2
+                               ON cab2.nunota = ite2.nunota
+                            WHERE cab2.tipmov = 'V'
+                              AND cab2.statusnota = 'L'
+                              AND cab2.statusnfe = 'A'
+                              AND ite2.codprod = ite.codprod)),
+                   0) as ult_preco_venda,
+               (SELECT MAX(CUS.ENTRADACOMICMS)
+                  FROM TGFCUS CUS
+                 WHERE CUS.CODPROD = ITE.CODPROD
+                   AND CUS.DTATUAL =
+                       (SELECT MAX(CUS2.DTATUAL)
+                          FROM TGFCUS CUS2
+                         WHERE CUS2.CODPROD = CUS.CODPROD
+                           AND CUS2.CODPROD = ITE.CODPROD)) *
+               DECODE(CAB.TIPMOV, 'V', 1, -1) as CUSTO_REPOSICAO,
+               (SELECT MAX(CUS.DTATUAL)
+                  FROM TGFCUS CUS
+                 WHERE CUS.CODPROD = ITE.CODPROD
+                   AND CUS.DTATUAL =
+                       (SELECT MAX(CUS2.DTATUAL)
+                          FROM TGFCUS CUS2
+                         WHERE CUS2.CODPROD = CUS.CODPROD
+                           AND CUS2.CODPROD = ITE.CODPROD)) DATAMAX,
+               (CAB.CODTIPVENDA || '-' || TPV.DESCRTIPVENDA) AS TPV_NEGOCIACAO,
+               (SELECT NVL(PAR2.AD_MULTCUSTPAR, 0)
+                  FROM TGFPAR PAR2
+                 WHERE PAR2.CODPARC = PRO.CODPARCFORN) AS FORNECEDOR_PREFERNCIAL,
+               ((ITE.VLRTOT - ITE.VLRDESC - ITE.VLRREPRED) + ITE.VLRSUBST) *
+               (CASE
+                 WHEN CAB.TIPMOV = 'V' THEN
+                  1
+                 ELSE
+                  -1
+               END) AS VLRLIQUIDO,
+               ((CAB.VLRDESCTOT) /
+               (SELECT (SUM(VLRTOT) - SUM(VLRDESC) - SUM(VLRREPRED)) +
+                        SUM(VLRSUBST)
+                   FROM TGFITE
+                  WHERE NUNOTA = CAB.NUNOTA)) * 100 AS DESCONTO_TOTAL_RODAPE
+
+          FROM TGFCAB CAB
+         INNER JOIN TGFITE ITE
+            ON CAB.NUNOTA = ITE.NUNOTA
+         INNER JOIN TGFTOP TOP
+            ON CAB.CODTIPOPER = TOP.CODTIPOPER
+           AND CAB.DHTIPOPER = TOP.DHALTER
+         INNER JOIN TSIEMP EMP
+            ON EMP.CODEMP = CAB.CODEMP
+         inner JOIN TGFVEN VEN
+            ON VEN.CODVEND = nvl(CAB.CODVEND, 0)
+         INNER JOIN TGFPRO PRO
+            ON ITE.CODPROD = PRO.CODPROD
+         INNER JOIN TGFPAR PAR
+            ON CAB.CODPARC = PAR.CODPARC
+         INNER JOIN TGFTPV TPV
+            ON CAB.CODTIPVENDA = TPV.CODTIPVENDA
+           AND CAB.DHTIPVENDA = TPV.DHALTER
+
+         WHERE (TRUNC(CAB.DTNEG) BETWEEN trunc($P{DTNEG_INI}) AND trunc($P{DTNEG_FIN}))
+           AND (CAB.CODTIPOPER IN
+               (3101, 3104, 3105, 3106, 3199, 3200, 3202, 3204))
+           AND CAB.TIPMOV IN ('V', 'D')
+           AND (CAB.STATUSNOTA = 'L')
+           AND (CAB.CODEMP IN(SELECT * FROM TABLE (CAST(EXPLODE(',',$P{CODEMP}) AS LISTA))WHERE  COLUMN_VALUE = EMP.CODEMP) OR $P{CODEMP} IS NULL)
+
+        ) XXX
+ group by xxx.codemp,	xxx.razaosocial
+
+ ORDER BY XXX.CODEMP]]>
+	</queryString>
+	<field name="CODEMP" class="java.lang.String"/>
+	<field name="RAZAOSOCIAL" class="java.lang.String"/>
+	<field name="VLRLIQUIDO" class="java.math.BigDecimal"/>
+	<field name="CUSTO_TOTAL" class="java.math.BigDecimal"/>
+	<variable name="VLRLIQUIDO_1" class="java.math.BigDecimal" resetType="Group" resetGroup="EMPRESA" calculation="Sum">
+		<variableExpression><![CDATA[$F{VLRLIQUIDO}]]></variableExpression>
+	</variable>
+	<variable name="CUSTO_TOTAL_1" class="java.math.BigDecimal" resetType="Group" resetGroup="EMPRESA" calculation="Sum">
+		<variableExpression><![CDATA[$F{CUSTO_TOTAL}]]></variableExpression>
+	</variable>
+	<group name="EMPRESA" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{CODEMP}]]></groupExpression>
+		<groupHeader>
+			<band height="152">
+				<rectangle>
+					<reportElement x="0" y="103" width="606" height="24" backcolor="#006600"/>
+					<graphicElement>
+						<pen lineWidth="0.0"/>
+					</graphicElement>
+				</rectangle>
+				<staticText>
+					<reportElement x="19" y="103" width="156" height="24" forecolor="#FFFFFF"/>
+					<textElement verticalAlignment="Middle">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Custo Sobre Receita]]></text>
+				</staticText>
+				<textField evaluationTime="Group" evaluationGroup="EMPRESA" pattern="¤ #,##0.00">
+					<reportElement x="469" y="103" width="126" height="24" forecolor="#FFFFFF"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{CUSTO_TOTAL_1}]]></textFieldExpression>
+				</textField>
+				<rectangle>
+					<reportElement x="0" y="0" width="595" height="92" backcolor="#660000"/>
+				</rectangle>
+				<staticText>
+					<reportElement x="19" y="27" width="68" height="52" forecolor="#FFFFFF"/>
+					<textElement verticalAlignment="Bottom">
+						<font size="30"/>
+					</textElement>
+					<text><![CDATA[DRE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="87" y="24" width="139" height="52" forecolor="#FFFFFF"/>
+					<textElement verticalAlignment="Bottom">
+						<font size="18"/>
+					</textElement>
+					<text><![CDATA[simplificado]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="305" y="21" width="290" height="20" forecolor="#FFFFFF"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{RAZAOSOCIAL}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy">
+					<reportElement x="305" y="41" width="100" height="20" forecolor="#FFFFFF"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="14"/>
+					</textElement>
+					<textFieldExpression class="java.sql.Timestamp"><![CDATA[$P{DTNEG_INI}]]></textFieldExpression>
+				</textField>
+				<textField pattern="dd/MM/yyyy">
+					<reportElement x="457" y="41" width="100" height="20" forecolor="#FFFFFF"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="14"/>
+					</textElement>
+					<textFieldExpression class="java.sql.Timestamp"><![CDATA[$P{DTNEG_FIN}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="405" y="41" width="52" height="20" forecolor="#FFFFFF"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle"/>
+					<text><![CDATA[ATÉ]]></text>
+				</staticText>
+				<rectangle>
+					<reportElement x="0" y="130" width="606" height="22" backcolor="#006699"/>
+					<graphicElement>
+						<pen lineWidth="0.0"/>
+					</graphicElement>
+				</rectangle>
+				<textField evaluationTime="Group" evaluationGroup="EMPRESA" pattern="¤ #,##0.00">
+					<reportElement x="469" y="131" width="126" height="21" forecolor="#FFFFFF"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{VLRLIQUIDO_1}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="19" y="131" width="156" height="21" forecolor="#FFFFFF"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Receita Liquida]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<detail>
+		<band height="52">
+			<subreport>
+				<reportElement key="dre_receita_subreport1" stretchType="RelativeToTallestObject" x="0" y="0" width="606" height="41"/>
+				<subreportParameter name="DTFIN_INICIAL">
+					<subreportParameterExpression><![CDATA[$P{DTNEG_INI}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="CODEMP">
+					<subreportParameterExpression><![CDATA[$F{CODEMP}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="DTFIN_FINAL">
+					<subreportParameterExpression><![CDATA[$P{DTNEG_FIN}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "dre_receita_subreport1.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="50">
+			<subreport>
+				<reportElement key="dre_despesa" stretchType="RelativeToTallestObject" x="0" y="5" width="595" height="45"/>
+				<subreportParameter name="DTFIN_INICIAL">
+					<subreportParameterExpression><![CDATA[$P{DTNEG_INI}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="CODEMP">
+					<subreportParameterExpression><![CDATA[$F{CODEMP}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="DTFIN_FINAL">
+					<subreportParameterExpression><![CDATA[$P{DTNEG_FIN}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression class="java.lang.String"><![CDATA[$P{SUBREPORT_DIR} + "dre_despesa.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="32"/>
+	</pageFooter>
+</jasperReport>

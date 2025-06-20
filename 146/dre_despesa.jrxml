@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="dre_despesa" language="groovy" pageWidth="595" pageHeight="842" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+	<property name="ireport.zoom" value="1.2100000000000004"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="ireport.definition"/>
+	<parameter name="CODEMP" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="DTFIN_INICIAL" class="java.sql.Timestamp" isForPrompting="false">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="DTFIN_FINAL" class="java.sql.Timestamp" isForPrompting="false">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select *
+  from (select fin.codparc,
+               par.NOMEPARC,
+               sum(VLRDESDOB) as Total,
+
+               (CASE
+                 WHEN nat.codnat = 0 THEN
+                  2010000
+                 ELSE
+                  nat.codnat
+               END) CODNAT,
+               (CASE
+                 WHEN nat.DESCRNAT LIKE '<SEM NATUREZA>' THEN
+                  'Produtos para venda'
+                 ELSE
+                  nat.DESCRNAT
+               END) DESCRNAT,
+               fin.codemp,
+               emp.razaosocial
+          from tgffin fin
+         inner join tgfnat nat
+            on nat.codnat = fin.codnat
+         inner join tsiemp emp
+            on emp.codemp = fin.codemp
+         inner join tgfpar par
+            on par.codparc = fin.codparc
+         where   (TRUNC(dtvenc) >= TRUNC($P{DTFIN_INICIAL}) OR $P{DTFIN_INICIAL} IS NULL)
+  AND (TRUNC(dtvenc) <= TRUNC($P{DTFIN_FINAL}) OR $P{DTFIN_FINAL} IS NULL)
+  AND (fin.codemp = $P{CODEMP})
+           and recdesp = -1
+           and provisao = 'N'
+           AND FIN.CODNAT NOT IN (1010000)
+         group by fin.codparc,
+                  par.nomeparc,
+                  nat.codnat,
+                  nat.descrnat,
+                  fin.codemp,
+                  emp.razaosocial
+         order by fin.codemp, nat.codnat)
+ order by codemp,codnat]]>
+	</queryString>
+	<field name="CODPARC" class="java.math.BigDecimal"/>
+	<field name="NOMEPARC" class="java.lang.String"/>
+	<field name="TOTAL" class="java.math.BigDecimal"/>
+	<field name="CODNAT" class="java.math.BigDecimal"/>
+	<field name="DESCRNAT" class="java.lang.String"/>
+	<field name="CODEMP" class="java.math.BigDecimal"/>
+	<field name="RAZAOSOCIAL" class="java.lang.String"/>
+	<variable name="Natureza_soma" class="java.math.BigDecimal" resetType="Group" resetGroup="NATUREZAS" calculation="Sum">
+		<variableExpression><![CDATA[$F{TOTAL}]]></variableExpression>
+	</variable>
+	<variable name="TOTAL SOMA" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{TOTAL}]]></variableExpression>
+	</variable>
+	<group name="NATUREZAS">
+		<groupExpression><![CDATA[$F{CODNAT}]]></groupExpression>
+		<groupHeader>
+			<band height="26">
+				<rectangle>
+					<reportElement x="0" y="2" width="595" height="20" backcolor="#990000"/>
+					<graphicElement>
+						<pen lineWidth="0.0"/>
+					</graphicElement>
+				</rectangle>
+				<staticText>
+					<reportElement x="19" y="2" width="70" height="20" forecolor="#FFFFFF"/>
+					<textElement verticalAlignment="Middle">
+						<font size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Natureza :]]></text>
+				</staticText>
+				<textField evaluationTime="Group" evaluationGroup="NATUREZAS" pattern="¤ #,##0.00">
+					<reportElement x="443" y="2" width="152" height="20" forecolor="#FFFFFF"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{Natureza_soma}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="89" y="2" width="236" height="20" forecolor="#FFFFFF"/>
+					<textElement verticalAlignment="Middle">
+						<font size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{CODNAT} +" - " + $F{DESCRNAT}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<title>
+		<band height="20">
+			<rectangle>
+				<reportElement x="0" y="0" width="595" height="20" backcolor="#990000"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="19" y="0" width="186" height="20" forecolor="#FFFFFF"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[TOTAL POR EMPRESA]]></text>
+			</staticText>
+			<textField evaluationTime="Report" pattern="¤ #,##0.00">
+				<reportElement x="443" y="0" width="152" height="20" forecolor="#FFFFFF"/>
+				<textElement verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{TOTAL SOMA}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField isStretchWithOverflow="true">
+				<reportElement x="19" y="0" width="423" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{NOMEPARC}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement positionType="FixRelativeToBottom" x="19" y="19" width="555" height="1"/>
+			</line>
+			<textField isStretchWithOverflow="true" pattern="¤ #,##0.00">
+				<reportElement x="442" y="0" width="132" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{TOTAL}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

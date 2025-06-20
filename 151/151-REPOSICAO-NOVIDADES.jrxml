@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="151-REPOSICAO-NOVIDADES" language="groovy" pageWidth="595" pageHeight="842" columnWidth="535" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+	<property name="ireport.zoom" value="1.9487171000000025"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="ireport.definition"/>
+	<queryString>
+		<![CDATA[SELECT A.DT_MARCADO, A.DT_INITI,A.RAZAOSOCIAL, A.NUNOTA,A.NUMNOTA,A.CODPROD,A.REFERENCIA,A.DESCRPROD,A.QTDNEG, A.PRECO,A.LOCAL,A.CODEMP, A.NOVIDADE,a.imagem FROM
+(
+(   SELECT
+    TO_CHAR(trunc(cab.AD_MARCADO_PRECO),'DD/MM/YYYY') AS DT_MARCADO,
+    TO_CHAR(trunc(SYSDATE -1),'DD/MM/YYYY') AS DT_INITI,
+    initcap(par.razaosocial) as razaosocial,
+    cab.nunota,
+    cab.numnota,
+    ite.codprod,
+    pro.referencia,
+    pro.descrprod,
+    ite.qtdneg,
+    snk_preco(0, pro.codprod) AS preco,
+    loc.DESCRLOCAL as local,
+    CAB.CODEMP,
+    YSC_NOVIDADE_EXC(PRO.CODPROD)AS NOVIDADE,
+   pro.imagem
+FROM
+         tgfcab cab
+    INNER JOIN tgfite ite ON cab.nunota = ite.nunota
+    INNER JOIN tgfpro pro ON pro.codprod = ite.codprod
+    INNER JOIN tgfpar par ON par.codparc = cab.codparc
+	INNER JOIN TGFEMP EMP ON EMP.CODEMP = CAB.CODEMP
+	inner join tgfloc loc on ite.codlocalorig = loc.codlocal
+WHERE
+    cab.codtipoper IN ( 6, 7 )
+    and CAB.CODEMP IN (1,3)
+    AND trunc(cab.AD_DT_ALT_PREC)= trunc(SYSDATE -1))
+
+UNION ALL
+(SELECT
+    TO_CHAR(trunc(cab.AD_MARCADO_PRECO),'DD/MM/YYYY') AS DT_MARCADO,
+    TO_CHAR(trunc(SYSDATE - 1),'DD/MM/YYYY') AS DT_INITI,
+    initcap(par.razaosocial) as razaosocial,
+    cab.nunota,
+    cab.numnota,
+    ite.codprod,
+    pro.referencia,
+    pro.descrprod,
+    ite.qtdneg,
+    snk_preco(0, pro.codprod) AS preco,
+    loc.DESCRLOCAL as local,
+    CAB.CODEMP,
+    YSC_NOVIDADE_EXC(PRO.CODPROD)AS NOVIDADE,
+   pro.imagem
+FROM
+         tgfcab cab
+    INNER JOIN tgfite ite ON cab.nunota = ite.nunota
+    INNER JOIN tgfpro pro ON pro.codprod = ite.codprod
+    INNER JOIN tgfpar par ON par.codparc = cab.codparc
+	INNER JOIN TGFEMP EMP ON EMP.CODEMP = CAB.CODEMP
+	inner join tgfloc loc on ite.codlocalorig = loc.codlocal
+WHERE
+    cab.codtipoper IN ( 6, 7 )
+    and cab.AD_CALPRECOVD = 'N'
+    and cab.AD_MARCADO_PRECO = sysdate - 1
+   AND CAB.CODEMP IN (1,3)
+
+) )A
+WHERE A.CODEMP IN (1,3)]]>
+	</queryString>
+	<field name="DT_MARCADO" class="java.lang.String"/>
+	<field name="DT_INITI" class="java.lang.String"/>
+	<field name="RAZAOSOCIAL" class="java.lang.String"/>
+	<field name="NUNOTA" class="java.math.BigDecimal"/>
+	<field name="NUMNOTA" class="java.math.BigDecimal"/>
+	<field name="CODPROD" class="java.math.BigDecimal"/>
+	<field name="REFERENCIA" class="java.lang.String"/>
+	<field name="DESCRPROD" class="java.lang.String"/>
+	<field name="QTDNEG" class="java.lang.Double"/>
+	<field name="PRECO" class="java.math.BigDecimal"/>
+	<field name="LOCAL" class="java.lang.String"/>
+	<field name="CODEMP" class="java.math.BigDecimal"/>
+	<field name="NOVIDADE" class="java.lang.String"/>
+	<field name="IMAGEM" class="java.io.InputStream"/>
+	<group name="Group1">
+		<groupExpression><![CDATA[$F{NUNOTA}]]></groupExpression>
+		<groupHeader>
+			<band height="21">
+				<rectangle>
+					<reportElement x="-20" y="0" width="595" height="21" backcolor="#E6E6E6"/>
+					<graphicElement>
+						<pen lineWidth="0.0"/>
+					</graphicElement>
+				</rectangle>
+				<textField>
+					<reportElement mode="Opaque" x="14" y="0" width="165" height="20" forecolor="#000000" backcolor="#E6E6E6"/>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font size="14" isBold="false"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["Nota : " + $F{NUNOTA}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement mode="Opaque" x="165" y="0" width="101" height="20" forecolor="#000000" backcolor="#E6E6E6"/>
+					<textElement verticalAlignment="Middle" markup="none">
+						<font size="14" isBold="false"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA["Fornecedor : "]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="248" y="1" width="327" height="20" forecolor="#000000"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="SansSerif" size="14" isBold="false"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{RAZAOSOCIAL}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="12"/>
+		</groupFooter>
+	</group>
+	<group name="Group2"/>
+	<group name="Group3"/>
+	<group name="Group4"/>
+	<background>
+		<band/>
+	</background>
+	<title>
+		<band height="72">
+			<rectangle>
+				<reportElement x="-20" y="-20" width="595" height="92" backcolor="#FFFFFF"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="0" y="13" width="279" height="20" forecolor="#000000" backcolor="#FFFFFF"/>
+				<textElement>
+					<font fontName="Arial Black" size="14" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Reposição / Novidades]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="0" y="33" width="279" height="20" forecolor="#000000" backcolor="#FFFFFF"/>
+				<textElement markup="none">
+					<font fontName="Arial Black" size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA["De : " + $F{DT_INITI}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="13"/>
+	</pageHeader>
+	<detail>
+		<band height="28">
+			<frame>
+				<reportElement x="-20" y="-1" width="595" height="29">
+					<printWhenExpression><![CDATA[$F{PRECO}.floatValue() > 0]]></printWhenExpression>
+				</reportElement>
+				<rectangle>
+					<reportElement mode="Transparent" x="0" y="7" width="595" height="14" forecolor="#990000" backcolor="#660000"/>
+					<graphicElement>
+						<pen lineWidth="0.0"/>
+					</graphicElement>
+				</rectangle>
+				<textField>
+					<reportElement x="60" y="7" width="56" height="14" forecolor="#000000"/>
+					<textElement>
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{CODPROD}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="116" y="7" width="69" height="14" forecolor="#000000"/>
+					<textElement>
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{REFERENCIA}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="185" y="7" width="236" height="14" forecolor="#000000"/>
+					<textElement>
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{DESCRPROD}]]></textFieldExpression>
+				</textField>
+				<textField pattern="¤ #,##0.00">
+					<reportElement x="421" y="7" width="76" height="14" forecolor="#000000"/>
+					<textElement>
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{PRECO}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="495" y="7" width="100" height="14" forecolor="#000000"/>
+					<textElement>
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{LOCAL}]]></textFieldExpression>
+				</textField>
+				<image scaleImage="RetainShape" hAlign="Center" onErrorType="Blank">
+					<reportElement x="0" y="0" width="60" height="28" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+					<box>
+						<pen lineWidth="0.0" lineStyle="Solid"/>
+						<topPen lineWidth="0.0" lineStyle="Solid"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid"/>
+					</box>
+					<imageExpression class="java.io.InputStream"><![CDATA[$F{IMAGEM}]]></imageExpression>
+				</image>
+			</frame>
+			<frame>
+				<reportElement mode="Opaque" x="-20" y="0" width="595" height="28" forecolor="#FFFFFF" backcolor="#FFFFFF">
+					<printWhenExpression><![CDATA[$F{PRECO}.floatValue() == 0]]></printWhenExpression>
+				</reportElement>
+				<image scaleImage="RetainShape" hAlign="Center" onErrorType="Blank">
+					<reportElement x="0" y="0" width="60" height="28" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true"/>
+					<box>
+						<pen lineWidth="0.0" lineStyle="Solid"/>
+						<topPen lineWidth="0.0" lineStyle="Solid"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid"/>
+					</box>
+					<imageExpression class="java.io.InputStream"><![CDATA[$F{IMAGEM}]]></imageExpression>
+				</image>
+				<textField>
+					<reportElement x="60" y="7" width="56" height="14" forecolor="#FFFFFF" backcolor="#000000"/>
+					<textElement>
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{CODPROD}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="116" y="7" width="80" height="14" forecolor="#000000" backcolor="#00CCCC"/>
+					<textElement>
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{REFERENCIA}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="196" y="7" width="225" height="14" forecolor="#000000" backcolor="#FFFFFF"/>
+					<textElement>
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{DESCRPROD}]]></textFieldExpression>
+				</textField>
+				<textField pattern="¤ #,##0.00">
+					<reportElement mode="Opaque" x="421" y="7" width="74" height="14" forecolor="#FFFFFF" backcolor="#660000"/>
+					<textElement>
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{PRECO}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="495" y="7" width="100" height="14" forecolor="#000000"/>
+					<textElement>
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression class="java.lang.String"><![CDATA[$F{LOCAL}]]></textFieldExpression>
+				</textField>
+			</frame>
+		</band>
+	</detail>
+	<summary>
+		<band/>
+	</summary>
+</jasperReport>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="dre_receita_subreport1" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="ireport.definition"/>
+	<parameter name="CODEMP" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="DTFIN_INICIAL" class="java.sql.Timestamp" isForPrompting="false">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="DTFIN_FINAL" class="java.sql.Timestamp" isForPrompting="false">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["D:\\AAA - work\\BBB-IREPORT\\146\\PARTE-1\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT CODEMP, SUM(VLRDESDOB), TIPO
+  FROM (SELECT FIN.CODEMP,
+               (CASE
+                 WHEN RECDESP = -1 THEN
+                  VLRDESDOB * -1
+                 ELSE
+                  VLRDESDOB
+               END) VLRDESDOB,
+               (CASE
+                 WHEN CODTIPTIT = 4 THEN
+                  'BOLETO'
+                 WHEN CODTIPTIT in (55, 46, 62, 20, 15, 14, 17, 50) THEN
+                  'DEBITO'
+                 WHEN CODTIPTIT in
+                      (34, 56, 63, 9, 13, 19, 47, 66, 43, 51, 59) THEN
+                  'CREDITO 1X'
+                 WHEN CODTIPTIT in (48, 64, 67, 22, 8, 44, 52, 60) THEN
+                  'CREDITO 2X A 6X'
+                 WHEN CODTIPTIT in (2, 16) THEN
+                  'DINHEIRO'
+                 WHEN CODTIPTIT in (86, 6) THEN
+                  'PIX'
+                 WHEN CODTIPTIT in (3, 5) THEN
+                  'CHEQUE'
+                 ELSE
+                  'VER'
+               END) AS TIPO
+          FROM TGFFIN FIN
+         INNER JOIN TGFEMP EMP
+            ON EMP.CODEMP = FIN.CODEMP
+         WHERE CODTIPOPER IN
+               (3101, 3104, 3105, 3106, 3199, 3200, 3202, 3204)
+           AND trunc(DTNEG) BETWEEN trunc($P{DTFIN_INICIAL}) AND trunc($P{DTFIN_FINAL})
+                      AND FIN.CODEMP IN $P{CODEMP})
+ GROUP BY CODEMP, TIPO
+ ORDER BY CODEMP, TIPO]]>
+	</queryString>
+	<field name="CODEMP" class="java.math.BigDecimal"/>
+	<field name="SUM(VLRDESDOB)" class="java.math.BigDecimal"/>
+	<field name="TIPO" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="14">
+			<rectangle>
+				<reportElement x="0" y="0" width="596" height="14" backcolor="#009999"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<textField>
+				<reportElement x="72" y="0" width="142" height="14" forecolor="#FFFFFF"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{TIPO}]]></textFieldExpression>
+			</textField>
+			<textField pattern="¤ #,##0.00">
+				<reportElement x="470" y="0" width="126" height="14" forecolor="#FFFFFF"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{SUM(VLRDESDOB)}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

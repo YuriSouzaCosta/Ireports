@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="CONTATOS_CLIENTES_ANTIGOS" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+	<property name="ireport.zoom" value="1.126972201352367"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="ireport.definition"/>
+	<style name="border" mode="Transparent" forecolor="#000000" backcolor="#FFFFFF" fill="Solid" markup="none" fontName="Arial Rounded MT Bold" fontSize="8" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" isPdfEmbedded="false">
+		<pen lineWidth="0.0" lineStyle="Solid"/>
+		<box>
+			<topPen lineWidth="1.0" lineStyle="Solid"/>
+			<leftPen lineWidth="1.0" lineStyle="Solid"/>
+			<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+			<rightPen lineWidth="1.0" lineStyle="Solid"/>
+		</box>
+	</style>
+	<parameter name="Tipo Pessoa" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Codigo Vendedor" class="java.math.BigDecimal">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Codigo empresa" class="java.math.BigDecimal">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT DISTINCT
+    ( ult_compra.codparc ),
+    ult_compra.tippessoa,
+    ult_compra.nomeparc,
+    ult_compra.telefone,
+    razaosocial,
+    ult_compra.email,
+    ( ult_compra.dtneg ),
+    ult_compra.codvend,
+    ult_compra.apelido,
+ult_compra.fax,
+ult_compra.codemp
+FROM
+    (
+        SELECT DISTINCT
+            ( par.codparc ),
+            par.tippessoa,
+            par.nomeparc,
+            par.telefone,
+            razaosocial,
+            par.email,
+            ( cab.dtneg ),
+            cab.codvend,
+            ven.apelido,
+		PAR.FAX,
+	ven.codemp
+        FROM
+                 tgfpar par
+            INNER JOIN tgfcab cab ON par.codparc = cab.codparc
+            INNER JOIN TGFVEN VEN ON VEN.CODVEND = CAB.CODVEND
+        WHERE
+            cab.codparc NOT IN 1
+	and cab.codtipoper in (3105,3106)
+    ) ult_compra
+WHERE
+        dtneg < sysdate - 90
+    AND (
+        SELECT
+            MAX(cab.dtneg)
+        FROM
+                 tgfpar par
+            INNER JOIN tgfcab cab ON par.codparc = cab.codparc
+        WHERE
+            cab.codparc NOT IN 1
+        AND PAR.CODPARC = ult_compra.CODPARC
+	and cab.codtipoper in (3105,3106)
+    ) = dtneg
+    AND (( tippessoa IN (UPPER($P{Tipo Pessoa})) OR $P{Tipo Pessoa} IS NULL)
+    AND
+    (TELEFONE IS NOT NULL OR EMAIL IS NOT NULL))
+    and (codvend in ($P{Codigo Vendedor}) or $P{Codigo Vendedor} is null)
+	and  (CODEMP = (SELECT * FROM TABLE (CAST(EXPLODE(',',$P{Codigo empresa}) AS LISTA))WHERE  COLUMN_VALUE = CODEMP) OR $P{Codigo empresa} IS NULL)
+ORDER BY
+	ult_compra.apelido]]>
+	</queryString>
+	<field name="CODPARC" class="java.math.BigDecimal"/>
+	<field name="TIPPESSOA" class="java.lang.String"/>
+	<field name="NOMEPARC" class="java.lang.String"/>
+	<field name="TELEFONE" class="java.lang.String"/>
+	<field name="RAZAOSOCIAL" class="java.lang.String"/>
+	<field name="EMAIL" class="java.lang.String"/>
+	<field name="DTNEG" class="java.sql.Timestamp"/>
+	<field name="CODVEND" class="java.math.BigDecimal"/>
+	<field name="APELIDO" class="java.lang.String"/>
+	<field name="FAX" class="java.lang.String"/>
+	<field name="CODEMP" class="java.math.BigDecimal"/>
+	<group name="VENDEDOR" isStartNewPage="true" isReprintHeaderOnEachPage="true" keepTogether="true">
+		<groupExpression><![CDATA[$F{CODVEND}]]></groupExpression>
+		<groupHeader>
+			<band height="50" splitType="Prevent">
+				<elementGroup>
+					<rectangle radius="10">
+						<reportElement x="0" y="0" width="554" height="20" forecolor="#FFFFFF" backcolor="#990000"/>
+					</rectangle>
+					<textField>
+						<reportElement mode="Transparent" x="1" y="0" width="553" height="20" forecolor="#FFFFFF" backcolor="#990000"/>
+						<textElement textAlignment="Center" verticalAlignment="Middle">
+							<font fontName="Gadugi" size="12" isBold="true"/>
+						</textElement>
+						<textFieldExpression class="java.lang.String"><![CDATA[$F{APELIDO}]]></textFieldExpression>
+					</textField>
+				</elementGroup>
+				<elementGroup>
+					<rectangle radius="10">
+						<reportElement x="0" y="21" width="553" height="24" forecolor="#FFFFFF" backcolor="#990000"/>
+					</rectangle>
+					<staticText>
+						<reportElement mode="Transparent" x="196" y="23" width="35" height="20" forecolor="#FFFFFF" backcolor="#990000"/>
+						<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+							<font fontName="Gadugi" size="12" isBold="true"/>
+						</textElement>
+						<text><![CDATA[TIPO]]></text>
+					</staticText>
+					<staticText>
+						<reportElement mode="Transparent" x="232" y="23" width="79" height="20" forecolor="#FFFFFF" backcolor="#990000"/>
+						<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+							<font fontName="Gadugi" size="12" isBold="true"/>
+						</textElement>
+						<text><![CDATA[TELEFONE]]></text>
+					</staticText>
+					<staticText>
+						<reportElement mode="Transparent" x="394" y="23" width="159" height="20" forecolor="#FFFFFF" backcolor="#990000"/>
+						<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+							<font fontName="Gadugi" size="10" isBold="true"/>
+						</textElement>
+						<text><![CDATA[EMAIL]]></text>
+					</staticText>
+					<staticText>
+						<reportElement mode="Transparent" x="1" y="23" width="194" height="20" forecolor="#FFFFFF" backcolor="#990000"/>
+						<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+							<font fontName="Gadugi" size="12" isBold="true"/>
+						</textElement>
+						<text><![CDATA[RAZAO SOCIAL]]></text>
+					</staticText>
+					<line>
+						<reportElement x="195" y="21" width="1" height="24" forecolor="#FFFFFF"/>
+					</line>
+					<line>
+						<reportElement x="231" y="21" width="1" height="24" forecolor="#FFFFFF"/>
+					</line>
+					<line>
+						<reportElement x="393" y="21" width="1" height="24" forecolor="#FFFFFF"/>
+					</line>
+					<staticText>
+						<reportElement mode="Transparent" x="312" y="23" width="81" height="20" forecolor="#FFFFFF" backcolor="#990000"/>
+						<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+							<font fontName="Gadugi" size="12" isBold="true"/>
+						</textElement>
+						<text><![CDATA[CELULAR]]></text>
+					</staticText>
+					<line>
+						<reportElement x="311" y="21" width="1" height="24" forecolor="#FFFFFF"/>
+					</line>
+				</elementGroup>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band height="10" splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="73" splitType="Stretch">
+			<staticText>
+				<reportElement x="260" y="0" width="294" height="27" forecolor="#000000"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Dubai" size="14" isBold="true" pdfFontName="Helvetica"/>
+				</textElement>
+				<text><![CDATA[LISTA DE CLIENTES DESATIVADOS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="260" y="27" width="294" height="46"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Dubai" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CLIENTES QUE NÃO FIZERAM NENHUM TIPO DE COMPRA NOS ULTIMOS 6 MESES]]></text>
+			</staticText>
+			<image>
+				<reportElement positionType="Float" x="1" y="0" width="260" height="73"/>
+				<imageExpression class="java.lang.String"><![CDATA["/home/mgeweb/modelos/LOGO/LOGO_NEW.jpeg"]]></imageExpression>
+			</image>
+		</band>
+	</title>
+	<detail>
+		<band height="17" splitType="Stretch">
+			<textField>
+				<reportElement x="197" y="1" width="34" height="15"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial Rounded MT Bold" size="10" isBold="true" isStrikeThrough="false"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{TIPPESSOA}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="1" y="1" width="194" height="15"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial Rounded MT Bold" size="6" isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{RAZAOSOCIAL}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement stretchType="RelativeToBandHeight" x="394" y="1" width="159" height="15"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial Rounded MT Bold" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{EMAIL}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement x="232" y="1" width="79" height="15"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial Rounded MT Bold" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{TELEFONE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement x="312" y="1" width="81" height="15"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial Rounded MT Bold" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{FAX}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

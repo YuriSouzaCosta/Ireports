@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ETIQUETAS" language="groovy" pageWidth="302" pageHeight="113" orientation="Landscape" columnWidth="302" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+	<property name="ireport.zoom" value="1.693421790161337"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="ireport.definition"/>
+	<parameter name="PK_NUNOTA" class="java.math.BigDecimal" isForPrompting="false">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT TT.NRNOTA,
+      TT.QTDVOL,
+      TT.VOLUME,
+     TT.SEQ,
+ (CASE WHEN TT.endereco_entrega IS NULL THEN  endereco_parceiro ELSE TT.endereco_entrega END) AS  ENDERENCO,
+ tt.nomeparc,
+ tt.apelido
+FROM (
+select
+      NVL(CAB.NUMNOTA,0) AS NRNOTA,
+      CAB.QTDVOL,
+      NVL(CAB.VOLUME,'UN') AS VOLUME,
+      ROW_NUMBER() OVER (ORDER BY NUNOTA) as SEQ,
+(SELECT CID.nomecid || '-' || ufs.uf AS CIDADE_PARCEIRO
+   FROM TGFPAR PAR  INNER JOIN TSICID CID ON PAR.CODCID = CID.CODCID
+                     INNER JOIN TSIUFS UFS ON CID.UF = UFS.CODUF
+WHERE PAR.CODPARC = CAB.CODPARC) as endereco_parceiro,
+
+ (SELECT CID.nomecid || '-' || ufs.uf AS CIDADE_CONTATO
+  FROM tgfctt ctt INNER JOIN tsicid cid ON ctt.codcid = cid.codcid
+                  INNER JOIN tsiufs ufs ON cid.uf = ufs.coduf
+  WHERE ctt.codparc    = cab.codparc
+    AND ctt.codcontato = cab.codcontato
+    AND CTT.CODCID > 0 ) AS endereco_entrega,
+(select nomeparc from tgfpar par where par.codparc = cab.codparc) as nomeparc,
+(select apelido from tgfven ven where ven.codvend = cab.codvend) as apelido
+FROM TGFCAB CAB,
+    TSIEND
+  WHERE CAB.TIPMOV in ( 'P', 'V')
+  AND CAB.NUNOTA = $P{PK_NUNOTA}
+  AND ROWNUM <= CAB.QTDVOL
+ ) TT]]>
+	</queryString>
+	<field name="NRNOTA" class="java.math.BigDecimal"/>
+	<field name="QTDVOL" class="java.math.BigDecimal"/>
+	<field name="VOLUME" class="java.lang.String"/>
+	<field name="SEQ" class="java.math.BigDecimal"/>
+	<field name="ENDERENCO" class="java.lang.String"/>
+	<field name="NOMEPARC" class="java.lang.String"/>
+	<field name="APELIDO" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="113" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="161" y="61" width="141" height="14"/>
+				<box leftPadding="1">
+					<pen lineWidth="0.0" lineStyle="Solid"/>
+					<topPen lineWidth="0.0" lineStyle="Solid"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{ENDERENCO}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="106" y="0" width="196" height="19"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA["Vol : "+$F{SEQ}+"/"+$F{QTDVOL}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="132" y="89" width="65" height="24"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[TOTAL VOL :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="106" y="33" width="55" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[VENDEDOR :]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="161" y="33" width="141" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{APELIDO}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="106" y="61" width="55" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CIDADE:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="106" y="47" width="55" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CLIENTE : ]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="197" y="89" width="105" height="24"/>
+				<box leftPadding="1">
+					<pen lineWidth="0.0" lineStyle="Solid"/>
+					<topPen lineWidth="0.0" lineStyle="Solid"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="10"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{QTDVOL}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="161" y="47" width="141" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{NOMEPARC}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="106" y="19" width="55" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[NF:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="161" y="19" width="141" height="14"/>
+				<box leftPadding="1">
+					<pen lineWidth="0.0" lineStyle="Solid"/>
+					<topPen lineWidth="0.0" lineStyle="Solid"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{NRNOTA}]]></textFieldExpression>
+			</textField>
+			<image hAlign="Center" vAlign="Middle">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="17" y="43" width="82" height="27"/>
+				<imageExpression class="java.lang.String"><![CDATA["/home/mgeweb/modelos/img_src/Exclusiva_1_new.png"]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement x="106" y="75" width="55" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CONTATO :]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="161" y="75" width="141" height="14"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[(62) 3225-1747 / (62) 3996-1747]]></text>
+			</staticText>
+			<image hAlign="Left" vAlign="Middle">
+				<reportElement x="17" y="0" width="41" height="43"/>
+				<imageExpression class="java.lang.String"><![CDATA["/home/mgeweb/modelos/img_src/SIMBOLO_SSS_PRETO.png"]]></imageExpression>
+			</image>
+			<image hAlign="Left" vAlign="Middle">
+				<reportElement x="58" y="0" width="41" height="43"/>
+				<imageExpression class="java.lang.String"><![CDATA["/home/mgeweb/modelos/img_src/SIMBOLO_SSS_PRETO.png"]]></imageExpression>
+			</image>
+			<image hAlign="Left" vAlign="Middle">
+				<reportElement x="17" y="70" width="41" height="43"/>
+				<imageExpression class="java.lang.String"><![CDATA["/home/mgeweb/modelos/img_src/SIMBOLO_SSS_PRETO.png"]]></imageExpression>
+			</image>
+			<image hAlign="Left" vAlign="Middle">
+				<reportElement x="58" y="70" width="41" height="43"/>
+				<imageExpression class="java.lang.String"><![CDATA["/home/mgeweb/modelos/img_src/SIMBOLO_SSS_PRETO.png"]]></imageExpression>
+			</image>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

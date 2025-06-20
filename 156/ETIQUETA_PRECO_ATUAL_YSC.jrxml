@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="ETIQUETA_PREC_ATUAL_YSC" language="groovy" pageWidth="302" pageHeight="113" orientation="Landscape" columnWidth="298" leftMargin="2" rightMargin="2" topMargin="2" bottomMargin="2">
+	<property name="ireport.zoom" value="1.6105100000000014"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<style name="barcode" scaleImage="RetainShape" hAlign="Center" vAlign="Middle" rotation="None" lineSpacing="Single" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false"/>
+	<queryString>
+		<![CDATA[SELECT
+        codprod,
+        descrprod,
+        referencia,
+        refforn,
+        preco_atual,
+        preco_anteriro
+    FROM (
+        SELECT
+            codprod,
+            descrprod,
+            referencia,
+            refforn,
+            SNK_GET_PRECO(
+                (SELECT MAX(nutab) FROM tgftab WHERE ROWNUM = 1) - 1,
+                codprod,
+                SYSDATE - 1
+            ) AS preco_atual,
+            SNK_GET_PRECO(
+                (SELECT MAX(nutab) FROM tgftab WHERE ROWNUM = 1) - 2,
+                codprod,
+                SYSDATE - 2
+            ) AS preco_anteriro
+        FROM tgfpro
+        WHERE codprod IN (256)
+        --WHERE ativo = 'S'
+    ) subquery]]>
+	</queryString>
+	<field name="CODPROD" class="java.math.BigDecimal"/>
+	<field name="DESCRPROD" class="java.lang.String"/>
+	<field name="REFERENCIA" class="java.lang.String"/>
+	<field name="REFFORN" class="java.lang.String"/>
+	<field name="PRECO_ATUAL" class="java.math.BigDecimal"/>
+	<field name="PRECO_ANTERIRO" class="java.math.BigDecimal"/>
+	<detail>
+		<band height="109" splitType="Prevent">
+			<textField>
+				<reportElement stretchType="RelativeToBandHeight" x="0" y="11" width="183" height="33"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{DESCRPROD}]]></textFieldExpression>
+			</textField>
+			<textField pattern="¤ #,##0.00">
+				<reportElement stretchType="RelativeToTallestObject" x="0" y="44" width="183" height="65"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="22" isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{PRECO_ATUAL}]]></textFieldExpression>
+			</textField>
+			<image hAlign="Center" vAlign="Middle">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="183" y="11" width="115" height="33"/>
+				<imageExpression class="java.lang.String"><![CDATA["/home/mgeweb/modelos/img_src/logo preta.png"]]></imageExpression>
+			</image>
+			<componentElement>
+				<reportElement style="barcode" positionType="Float" stretchType="RelativeToBandHeight" x="183" y="44" width="115" height="65"/>
+				<jr:Codabar xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" textPosition="bottom">
+					<jr:codeExpression><![CDATA[$F{REFERENCIA}]]></jr:codeExpression>
+				</jr:Codabar>
+			</componentElement>
+		</band>
+	</detail>
+</jasperReport>

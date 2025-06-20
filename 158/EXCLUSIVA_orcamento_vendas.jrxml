@@ -1,0 +1,646 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="com_proposta" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="ireport.scriptlethandling" value="0"/>
+	<property name="ireport.encoding" value="UTF-8"/>
+	<property name="ireport.definition"/>
+	<import value="net.sf.jasperreports.engine.*"/>
+	<import value="java.util.*"/>
+	<import value="com.sankhya.util.StringUtils"/>
+	<import value="net.sf.jasperreports.engine.data.*"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="PK_NUNOTA" class="java.math.BigDecimal" isForPrompting="false">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT CAB.NUNOTA
+      ,CAB.NUMNOTA
+      ,TO_NUMBER(CAB.VLRNOTA) AS VLRNOTA
+      ,TO_NUMBER(CAB.VLRSUBST) AS VLRSUBST
+      ,TO_NUMBER(CAB.VLRFRETE) AS VLRFRETE
+      ,TO_NUMBER(CAB.VLRIPI) AS VLRIPI
+      ,TO_NUMBER(CAB.VLRICMS) AS VLRICMS
+      -- EMPRESA
+      ,CAB.CODEMP AS EMP_CODEMP
+      ,EMP.CGC AS EMP_CGC
+      ,EMP.RAZAOSOCIAL AS EM_RAZAOSOCIAL
+      ,ENDEMP.TIPO||' '||ENDEMP.NOMEEND||' '||EMP.NUMEND ||',' ||EMP.COMPLEMENTO AS EMP_ENDE
+      ,CIDEMP.NOMECID||'-'|| UFSEMP.UF AS EMP_CIDADE
+      ,EMP.TELEFONE
+      -- PARCEIRO
+      ,CAB.CODPARC AS PAR_CODPARC
+      , PAR.CGC_CPF AS PAR_CGCCPF
+      ,PAR.RAZAOSOCIAL AS PAR_RAZAOSOCIAL
+      ,ENDPAR.TIPO||' '||ENDPAR.NOMEEND||' '||PAR.NUMEND ||',' ||PAR.COMPLEMENTO AS PAR_ENDE
+      ,CIDPAR.NOMECID||'-'|| UFSPAR.UF AS PAR_CIDADE
+      ,PAR.TELEFONE AS PAR_TELEFONE
+      ,CAB.CODVEND ||'-'|| VEND.APELIDO AS PAR_VENDEDOR
+      -- ITENS DA NOTA
+      ,ITE.SEQUENCIA AS ITE_SEQ
+      ,ITE.CODPROD  AS ITE_COD
+      ,PRO.REFFORN AS PRO_REFFORNECEDOR
+      ,PRO.REFERENCIA AS PRO_REFERENCIA
+      ,PRO.DESCRPROD AS PRO_DESCRICAO_PRODUTO
+      ,TO_NUMBER(ITE.QTDNEG)   AS ITE_QTD
+      ,ITE.CODVOL   AS ITE_VOLUME
+      ,TO_NUMBER(ITE.VLRUNIT)  AS ITE_VLRUNIT
+      ,TO_NUMBER(ITE.VLRTOT)  AS ITE_VLRTOT
+      ,TO_NUMBER(ITE.VLRSUBST) AS ITE_VLRSUBST
+      ,TO_NUMBER(ITE.VLRICMS)  AS ITE_VLRICMS
+      ,TO_NUMBER(ITE.VLRIPI)   AS ITE_VLRIPI
+      -- RODAPE DA NOTA
+      ,CAB.CODTIPVENDA ||'-'|| TPV.DESCRTIPVENDA AS CAB_NEGOCICAO
+      ,CAB.CODTIPOPER ||'-'|| TOP.DESCROPER AS CAB_TIPOOPERACAO
+     , (SYSDATE+5) AS DATAVALIDADE
+     , CAB.OBSERVACAO AS CAB_OBSERVACAO
+
+ FROM TGFCAB CAB,
+      TGFITE ITE,
+      TSIEMP EMP,
+      TGFPAR PAR,
+      TSIEND ENDEMP,
+      TSIEND ENDPAR,
+      TSICID CIDEMP,
+      TSICID CIDPAR,
+      TSIUFS UFSEMP,
+      TSIUFS UFSPAR,
+      TGFPRO PRO,
+      TGFVEN VEND,
+      TGFTPV TPV,
+      TGFTOP TOP
+
+ WHERE CAB.NUNOTA = ITE.NUNOTA
+   AND CAB.CODEMP = EMP.CODEMP
+   AND CAB.CODPARC = PAR.CODPARC
+   AND EMP.CODEND = ENDEMP.CODEND
+   AND PAR.CODEND = ENDPAR.CODEND
+   AND EMP.CODCID = CIDEMP.CODCID
+   AND PAR.CODCID = CIDPAR.CODCID
+   AND CIDEMP.UF = UFSEMP.CODUF
+   AND CIDPAR.UF = UFSPAR.CODUF
+   AND ITE.CODPROD = PRO.CODPROD
+   AND CAB.CODVEND = VEND.CODVEND
+   AND CAB.CODTIPVENDA = TPV.CODTIPVENDA
+   AND CAB.DHTIPVENDA = TPV.DHALTER
+   AND CAB.CODTIPOPER = TOP.CODTIPOPER
+   AND CAB.DHTIPOPER = TOP.DHALTER
+   AND CAB.NUNOTA =  $P{PK_NUNOTA}
+
+order by ITE.VLRTOT desc]]>
+	</queryString>
+	<field name="NUNOTA" class="java.math.BigDecimal"/>
+	<field name="NUMNOTA" class="java.math.BigDecimal"/>
+	<field name="VLRNOTA" class="java.math.BigDecimal"/>
+	<field name="VLRSUBST" class="java.math.BigDecimal"/>
+	<field name="VLRFRETE" class="java.math.BigDecimal"/>
+	<field name="VLRIPI" class="java.math.BigDecimal"/>
+	<field name="VLRICMS" class="java.math.BigDecimal"/>
+	<field name="EMP_CODEMP" class="java.math.BigDecimal"/>
+	<field name="EMP_CGC" class="java.lang.String"/>
+	<field name="EM_RAZAOSOCIAL" class="java.lang.String"/>
+	<field name="EMP_ENDE" class="java.lang.String"/>
+	<field name="EMP_CIDADE" class="java.lang.String"/>
+	<field name="TELEFONE" class="java.lang.String"/>
+	<field name="PAR_CODPARC" class="java.math.BigDecimal"/>
+	<field name="PAR_CGCCPF" class="java.lang.String"/>
+	<field name="PAR_RAZAOSOCIAL" class="java.lang.String"/>
+	<field name="PAR_ENDE" class="java.lang.String"/>
+	<field name="PAR_CIDADE" class="java.lang.String"/>
+	<field name="PAR_TELEFONE" class="java.lang.String"/>
+	<field name="PAR_VENDEDOR" class="java.lang.String"/>
+	<field name="ITE_SEQ" class="java.math.BigDecimal"/>
+	<field name="ITE_COD" class="java.math.BigDecimal"/>
+	<field name="PRO_REFFORNECEDOR" class="java.lang.String"/>
+	<field name="PRO_REFERENCIA" class="java.lang.String"/>
+	<field name="PRO_DESCRICAO_PRODUTO" class="java.lang.String"/>
+	<field name="ITE_QTD" class="java.math.BigDecimal"/>
+	<field name="ITE_VOLUME" class="java.lang.String"/>
+	<field name="ITE_VLRUNIT" class="java.math.BigDecimal"/>
+	<field name="ITE_VLRTOT" class="java.math.BigDecimal"/>
+	<field name="ITE_VLRSUBST" class="java.math.BigDecimal"/>
+	<field name="ITE_VLRICMS" class="java.math.BigDecimal"/>
+	<field name="ITE_VLRIPI" class="java.math.BigDecimal"/>
+	<field name="CAB_NEGOCICAO" class="java.lang.String"/>
+	<field name="CAB_TIPOOPERACAO" class="java.lang.String"/>
+	<field name="DATAVALIDADE" class="java.sql.Timestamp"/>
+	<field name="CAB_OBSERVACAO" class="java.lang.String"/>
+	<variable name="VALOR_PRODUTO" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{ITE_VLRTOT}]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="61" splitType="Stretch">
+			<textField>
+				<reportElement x="3" y="24" width="551" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{EMP_ENDE}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="3" y="0" width="551" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{EM_RAZAOSOCIAL}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="3" y="36" width="551" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{EMP_CIDADE}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="3" y="48" width="552" height="12"/>
+				<textElement textAlignment="Center">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[StringUtils.formataTelefone2($F{TELEFONE})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement x="3" y="12" width="551" height="12"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[StringUtils.formataCgcCpf($F{EMP_CGC})]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="84" splitType="Stretch">
+			<line>
+				<reportElement x="1" y="11" width="555" height="1"/>
+				<graphicElement>
+					<pen lineStyle="Dotted"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="2" y="21" width="50" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Endereço:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="229" y="11" width="58" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CNPJ/CPF:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1" y="11" width="50" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Cliente:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="2" y="31" width="50" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Município:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="2" y="66" width="32" height="14" backcolor="#CCCCCC"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Item]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="34" y="67" width="251" height="14" backcolor="#CCCCCC"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Descrição]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="325" y="66" width="40" height="14" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Qtde]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="508" y="66" width="46" height="14" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Valor Total]]></text>
+			</staticText>
+			<line>
+				<reportElement x="2" y="81" width="555" height="1"/>
+			</line>
+			<textField isBlankWhenNull="true">
+				<reportElement x="51" y="11" width="178" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{PAR_CODPARC}+"-"+$F{PAR_RAZAOSOCIAL}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="false">
+				<reportElement x="273" y="11" width="93" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[StringUtils.formataCgcCpf($F{PAR_CGCCPF})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="52" y="21" width="177" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{PAR_ENDE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="52" y="31" width="197" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{PAR_CIDADE}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="229" y="21" width="24" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Fone:]]></text>
+			</staticText>
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="255" y="21" width="111" height="10" forecolor="#000000" backcolor="#FFFFFF"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" lineSpacing="Single" markup="none">
+					<font fontName="SansSerif" size="7" isBold="false" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Helvetica" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[StringUtils.formataTelefone2($F{PAR_TELEFONE})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Opaque" x="414" y="67" width="45" height="13" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Vlr.Total]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="365" y="66" width="49" height="14" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Vlr. Unit]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="459" y="66" width="49" height="14" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Subst.Tribut.]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="0" y="54" width="554" height="12" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Itens do Orçamento]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Opaque" x="2" y="0" width="554" height="12" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Dados do Cliente]]></text>
+			</staticText>
+			<line>
+				<reportElement x="-1" y="54" width="555" height="1"/>
+				<graphicElement>
+					<pen lineStyle="Dotted"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="1" y="66" width="555" height="1"/>
+				<graphicElement>
+					<pen lineStyle="Dotted"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement mode="Opaque" x="285" y="67" width="40" height="13" backcolor="#CCCCCC"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Emb.]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="431" y="41" width="119" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{PAR_VENDEDOR}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="381" y="41" width="50" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Vendendor:]]></text>
+			</staticText>
+			<line>
+				<reportElement x="377" y="12" width="1" height="42"/>
+			</line>
+			<staticText>
+				<reportElement x="381" y="12" width="61" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nr.Orçamento:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="448" y="12" width="80" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{NUMNOTA}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="382" y="31" width="44" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Emissão:]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy HH.mm.ss" isBlankWhenNull="false">
+				<reportElement x="426" y="31" width="124" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.util.Date"><![CDATA[new Date()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="381" y="22" width="57" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Operação:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="false">
+				<reportElement x="425" y="21" width="125" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{CAB_TIPOOPERACAO}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="11" splitType="Stretch">
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="366" y="0" width="42" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{ITE_VLRUNIT}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="326" y="0" width="39" height="10"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{ITE_QTD}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="408" y="0" width="44" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{ITE_VLRTOT}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="509" y="0" width="41" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{ITE_VLRTOT}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="38" y="0" width="248" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{ITE_COD}+"-"+$F{PRO_DESCRICAO_PRODUTO}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="3" y="0" width="31" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{ITE_SEQ}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="287" y="1" width="39" height="9"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{ITE_VOLUME}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="459" y="0" width="49" height="10"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{ITE_VLRSUBST}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="23" splitType="Stretch">
+			<line>
+				<reportElement x="0" y="2" width="555" height="1"/>
+			</line>
+			<textField>
+				<reportElement x="481" y="3" width="34" height="10"/>
+				<textElement textAlignment="Right">
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA["Page "+$V{PAGE_NUMBER}+" of"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="515" y="3" width="40" height="10"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="3" width="50" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Emissão:]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy HH.mm.ss">
+				<reportElement x="50" y="3" width="100" height="12"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.util.Date"><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="204" splitType="Stretch">
+			<staticText>
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="2" y="120" width="64" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[OBS:]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="1" y="132" width="555" height="70"/>
+				<textElement verticalAlignment="Top" markup="none">
+					<font size="6" isBold="false"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{CAB_OBSERVACAO}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="408" y="17" width="55" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Valor Produto]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="408" y="29" width="55" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Valor Frete]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="408" y="53" width="55" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Total Líquido:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="408" y="5" width="146" height="12"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Totalização]]></text>
+			</staticText>
+			<line>
+				<reportElement x="408" y="5" width="146" height="1"/>
+			</line>
+			<line>
+				<reportElement x="408" y="17" width="146" height="1"/>
+			</line>
+			<line>
+				<reportElement x="408" y="53" width="146" height="1"/>
+			</line>
+			<staticText>
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="96" width="64" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Cond. Pagamento:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="438" y="96" width="47" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Validade:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="108" width="64" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Atendente:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="79" width="554" height="12"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Dados do Orçamento]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="64" y="96" width="361" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{CAB_NEGOCICAO}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="64" y="108" width="361" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.lang.String"><![CDATA[$F{PAR_VENDEDOR}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement x="485" y="96" width="65" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.util.Date"><![CDATA[$F{DATAVALIDADE}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="463" y="17" width="91" height="12"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$V{VALOR_PRODUTO}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="463" y="29" width="91" height="12"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{VLRFRETE}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="1" y="92" width="555" height="1"/>
+				<graphicElement>
+					<pen lineStyle="Dotted"/>
+				</graphicElement>
+			</line>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement x="463" y="53" width="91" height="12"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{VLRNOTA}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="408" y="41" width="55" height="12"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Impostos:]]></text>
+			</staticText>
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+				<reportElement x="463" y="41" width="91" height="12"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression class="java.math.BigDecimal"><![CDATA[$F{VLRSUBST}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>
